@@ -50,22 +50,30 @@
   }
 }
 
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+/* ── LAYOUT FIXES START HERE ── */
+* {
   box-sizing: border-box;
 }
 
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;             /* Released from 1126px lock */
+  min-height: 100svh;
+  margin: 0;
+  padding: 0;
+  text-align: left;        /* Released from forced center alignment */
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TYPOGRAPHY REMAINS UNCHANGED ── */
 h1,
 h2 {
   font-family: var(--heading);
@@ -82,6 +90,7 @@ h1 {
     margin: 20px 0;
   }
 }
+
 h2 {
   font-size: 24px;
   line-height: 118%;
@@ -91,6 +100,7 @@ h2 {
     font-size: 20px;
   }
 }
+
 p {
   margin: 0;
 }

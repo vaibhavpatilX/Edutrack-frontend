@@ -1,5 +1,6 @@
 import { useApp } from "../AppContext";
 import { T, ROLES } from "../theme";
+import { useTranslation } from "react-i18next"; // 1. Import this!
 
 const NAV = [
   { key:"dashboard",   icon:"⊞",  label:"Dashboard",        group:"main"    },
@@ -22,6 +23,9 @@ const GROUP_LABELS = {
 export default function Sidebar({ page, setPage, user, onLogout }) {
   const { role, setRole, sidebarOpen, setSidebar } = useApp();
   const r = ROLES[role] || ROLES.ADMIN;
+  
+  // Initialize the translation hook
+  const { t } = useTranslation();
 
   // Group nav items
   const groups = ["main", "academic", "insights"];
@@ -88,7 +92,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
                 background: `${r.color}33`, color: r.color,
                 fontSize: 10, padding: "1px 7px", borderRadius: 10, marginTop: 2,
                 fontWeight: 700,
-              }}>{r.label}</div>
+              }}>{t(r.label.toLowerCase(), r.label)}</div>
             </div>
           </div>
         </div>
@@ -103,7 +107,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
           <div style={{
             fontSize: 9, color: "rgba(255,255,255,.25)", fontWeight: 700,
             letterSpacing: ".12em", textTransform: "uppercase", marginBottom: 6,
-          }}>Switch Role (Demo)</div>
+          }}>{t("switchRole", "Switch Role (Demo)")}</div>
           <div style={{ display: "flex", gap: 5 }}>
             {Object.entries(ROLES).map(([k, v]) => (
               <button key={k} onClick={() => setRole(k)} style={{
@@ -112,7 +116,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
                 background: role === k ? v.color : "rgba(255,255,255,.06)",
                 color: role === k ? "#fff" : "rgba(255,255,255,.35)",
                 transition: "all .15s",
-              }}>{v.label}</button>
+              }}>{t(v.label.toLowerCase(), v.label)}</button>
             ))}
           </div>
         </div>
@@ -131,7 +135,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
                   fontSize: 9, color: "rgba(255,255,255,.25)",
                   fontWeight: 700, letterSpacing: ".12em",
                   textTransform: "uppercase",
-                }}>{label}</div>
+                }}>{t(label.toLowerCase(), label)}</div>
               )}
               {!sidebarOpen && group !== "main" && (
                 <div style={{ height: 1, background: "rgba(255,255,255,.06)", margin: "6px 12px" }} />
@@ -142,7 +146,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
                   <button
                     key={item.key}
                     onClick={() => setPage(item.key)}
-                    title={!sidebarOpen ? item.label : ""}
+                    title={!sidebarOpen ? t(item.key, item.label) : ""}
                     style={{
                       width: "100%",
                       display: "flex",
@@ -172,7 +176,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
                     <span style={{ fontSize: 16, flexShrink: 0, lineHeight: 1 }}>{item.icon}</span>
                     {sidebarOpen && (
                       <>
-                        <span style={{ flex: 1 }}>{item.label}</span>
+                        <span style={{ flex: 1 }}>{t(item.key, item.label)}</span>
                         {active && (
                           <span style={{
                             width: 6, height: 6, borderRadius: "50%",
@@ -199,7 +203,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
         flexShrink: 0,
       }}>
         {/* Logout */}
-        <button onClick={onLogout} title={!sidebarOpen ? "Logout" : ""} style={{
+        <button onClick={onLogout} title={!sidebarOpen ? t("logout", "Logout") : ""} style={{
           width: "100%",
           display: "flex",
           alignItems: "center",
@@ -219,7 +223,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
           onMouseLeave={e => e.currentTarget.style.background = "rgba(220,38,38,.1)"}
         >
           <span>🚪</span>
-          {sidebarOpen && <span>Logout</span>}
+          {sidebarOpen && <span>{t("logout", "Logout")}</span>}
         </button>
 
         {/* Collapse toggle */}
@@ -241,7 +245,7 @@ export default function Sidebar({ page, setPage, user, onLogout }) {
           onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,.1)"}
           onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,.05)"}
         >
-          {sidebarOpen && <span>Collapse sidebar</span>}
+          {sidebarOpen && <span>{t("collapseSidebar", "Collapse sidebar")}</span>}
           <span style={{
             transition: "transform .25s",
             transform: sidebarOpen ? "rotate(180deg)" : "rotate(0deg)",

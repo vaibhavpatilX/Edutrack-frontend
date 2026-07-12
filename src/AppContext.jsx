@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useCallback, useEffect } from "react";
+import SockJS from "sockjs-client";
+import { Client } from "@stomp/stompjs";
 
 const Ctx = createContext(null);
 
@@ -23,6 +25,44 @@ export function AppProvider({ children }) {
     setNotifs(p => p.map(n => ({ ...n, read: true }))), []);
 
   const clearNotifs = useCallback(() => setNotifs([]), []);
+
+  // ── WebSocket STOMP Integration ───────────────────────────────
+  useEffect(() => {
+    // 1. Create the STOMP Client
+    const stompClient = new Client({
+      // We use SockJS as a fallback for standard WebSockets (Spring Boot standard)
+      webSocketFactory: () => new SockJS("http://localhost:8080/ws-edutrack"),
+      reconnectDelay: 5000, // Auto-reconnect if server goes down
+      
+      onConnect: () => {
+        console.log("🟢 Connected to live WebSocket server!");
+        
+        // 2. Subscribe to the live broadcast channel
+        stompClient.subscribe("/topic/notices", (message) => {
+          if (message.body) {
+            const newNotice = JSON.parse(message.body);
+            
+            // 3. Instantly trigger a notification & toast popup globally!
+            const alertMsg = `📢 New Notice: ${newNotice.title}`;
+            addNotif(alertMsg, "info");
+            addToast(alertMsg, "info");
+          }
+        });
+      },
+      
+      onStompError: (frame) => {
+        console.error("🔴 STOMP Error: " + frame.headers["message"]);
+      },
+    });
+
+    // 4. Activate the connection
+    stompClient.activate();
+
+    // 5. Cleanup on unmount
+    return () => {
+      stompClient.deactivate();
+    };
+  }, [addNotif, addToast]); // Safe to include since they are wrapped in useCallback
 
   return (
     <Ctx.Provider value={{

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { T } from "../theme";
+import { useTranslation } from "react-i18next"; // <-- ADDED
+import LanguageSwitcher from "../components/LanguageSwitcher"; // <-- ADDED
 
 // Staff credentials (hardcoded for demo)
 const STAFF_USERS = [
@@ -14,6 +16,8 @@ const PORTALS = [
 ];
 
 export default function Login({ onLogin }) {
+  const { t } = useTranslation(); // <-- ADDED Hook
+
   const [portal,   setPortal]  = useState("staff");
   const [username, setUsername]= useState("");
   const [password, setPassword]= useState("");
@@ -31,7 +35,7 @@ export default function Login({ onLogin }) {
     if (portal === "staff") {
       const user = STAFF_USERS.find(u => u.username===username && u.password===password);
       if (user) { onLogin(user); }
-      else { setError("Invalid username or password."); }
+      else { setError(t("invalidCreds", "Invalid username or password.")); }
 
     } else if (portal === "student") {
       // Look up student by email from backend
@@ -55,10 +59,10 @@ export default function Login({ onLogin }) {
             email: found.email,
           });
         } else {
-          setError("No student found with that email and phone. Contact your admin.");
+          setError(t("noStudentFound", "No student found with that email and phone. Contact your admin."));
         }
       } catch {
-        setError("Cannot connect to server. Make sure Spring Boot is running.");
+        setError(t("serverError", "Cannot connect to server. Make sure Spring Boot is running."));
       }
 
     } else if (portal === "parent") {
@@ -83,10 +87,10 @@ export default function Login({ onLogin }) {
             email: found.email,
           });
         } else {
-          setError("No student found with that email. Contact admin.");
+          setError(t("noParentFound", "No student found with that email. Contact admin."));
         }
       } catch {
-        setError("Cannot connect to server. Make sure Spring Boot is running.");
+        setError(t("serverError", "Cannot connect to server. Make sure Spring Boot is running."));
       }
     }
 
@@ -103,13 +107,19 @@ export default function Login({ onLogin }) {
       fontFamily:"'Segoe UI',system-ui,sans-serif",
       position:"relative", overflow:"hidden",
     }}>
+      
+      {/* <-- ADDED: Sleek Language Switcher Top Right --> */}
+      <div style={{ position: "absolute", top: 24, right: 24, zIndex: 50 }}>
+        <LanguageSwitcher />
+      </div>
+
       {/* Decorative circles */}
-      {[[-80,-80,280],[-120,null,380,true],[null,-60,340,false,true]].map(([t,l,size,right,bottom],i)=>(
+      {[[-80,-80,280],[-120,null,380,true],[null,-60,340,false,true]].map(([topPos,leftPos,size,right,bottom],i)=>(
         <div key={i} style={{
           position:"fixed",
-          top: bottom ? undefined : t,
+          top: bottom ? undefined : topPos,
           bottom: bottom ? -100 : undefined,
-          left: right ? undefined : l,
+          left: right ? undefined : leftPos,
           right: right ? -60 : undefined,
           width:size, height:size, borderRadius:"50%",
           background:"rgba(255,255,255,.05)", pointerEvents:"none",
@@ -128,7 +138,7 @@ export default function Login({ onLogin }) {
             boxShadow:"0 8px 32px rgba(0,0,0,.1)",
           }}>🎓</div>
           <h1 style={{ color:"#fff", fontSize:28, fontWeight:800, margin:0, letterSpacing:"-.3px" }}>EduTrack</h1>
-          <p style={{ color:"rgba(255,255,255,.65)", fontSize:13, marginTop:4 }}>MarvellousPortal · Education Platform</p>
+          <p style={{ color:"rgba(255,255,255,.65)", fontSize:13, marginTop:4 }}>{t("subheading", "MarvellousPortal · Education Platform")}</p>
         </div>
 
         {/* Portal selector */}
@@ -148,7 +158,7 @@ export default function Login({ onLogin }) {
                 display:"flex", flexDirection:"column", alignItems:"center", gap:2,
               }}>
               <span style={{ fontSize:18 }}>{po.icon}</span>
-              <span style={{ fontSize:11 }}>{po.label}</span>
+              <span style={{ fontSize:11 }}>{t(po.key, po.label)}</span>
             </button>
           ))}
         </div>
@@ -161,12 +171,12 @@ export default function Login({ onLogin }) {
         }}>
           <div style={{ marginBottom:"1.25rem" }}>
             <h2 style={{ fontWeight:700, fontSize:19, color:T.text, marginBottom:4 }}>
-              {p.icon} {p.desc} Login
+              {p.icon} {t(`${portal}Desc`, p.desc)} {t("loginText", "Login")}
             </h2>
             <p style={{ color:T.muted, fontSize:13 }}>
-              {portal==="staff"   && "Sign in with your staff credentials"}
-              {portal==="student" && "Enter your registered email and phone number"}
-              {portal==="parent"  && "Enter your child's registered email to access their portal"}
+              {portal==="staff"   && t("staffHint", "Sign in with your staff credentials")}
+              {portal==="student" && t("studentHint", "Enter your registered email and phone number")}
+              {portal==="parent"  && t("parentHint", "Enter your child's registered email to access their portal")}
             </p>
           </div>
 
@@ -175,17 +185,17 @@ export default function Login({ onLogin }) {
             {portal==="staff" && (
               <>
                 <div>
-                  <label style={S.label}>Username</label>
+                  <label style={S.label}>{t("username", "Username")}</label>
                   <input value={username} onChange={e=>setUsername(e.target.value)}
                     placeholder="admin or teacher" autoComplete="username" style={S.input}
                     onFocus={e=>e.target.style.borderColor=T.primaryMid}
                     onBlur={e=>e.target.style.borderColor=T.border} />
                 </div>
                 <div>
-                  <label style={S.label}>Password</label>
+                  <label style={S.label}>{t("password", "Password")}</label>
                   <div style={{ position:"relative" }}>
                     <input value={password} onChange={e=>setPassword(e.target.value)}
-                      type={showPass?"text":"password"} placeholder="Enter password"
+                      type={showPass?"text":"password"} placeholder={t("enterPassword", "Enter password")}
                       autoComplete="current-password"
                       style={{ ...S.input, paddingRight:44 }}
                       onFocus={e=>e.target.style.borderColor=T.primaryMid}
@@ -202,7 +212,7 @@ export default function Login({ onLogin }) {
             {(portal==="student"||portal==="parent") && (
               <div>
                 <label style={S.label}>
-                  {portal==="parent" ? "Child's Registered Email" : "Registered Email"}
+                  {portal==="parent" ? t("childEmailLabel", "Child's Registered Email") : t("emailLabel", "Registered Email")}
                 </label>
                 <input value={email} onChange={e=>setEmail(e.target.value)}
                   type="email" placeholder="your@email.com" style={S.input}
@@ -213,7 +223,7 @@ export default function Login({ onLogin }) {
 
             {portal==="student" && (
               <div>
-                <label style={S.label}>Phone Number (registered)</label>
+                <label style={S.label}>{t("phoneLabel", "Phone Number (registered)")}</label>
                 <input value={phone} onChange={e=>setPhone(e.target.value)}
                   placeholder="10-digit phone" style={S.input}
                   onFocus={e=>e.target.style.borderColor=T.primaryMid}
@@ -243,9 +253,9 @@ export default function Login({ onLogin }) {
                   <span style={{ width:18, height:18, border:"2px solid rgba(255,255,255,.4)",
                     borderTopColor:"#fff", borderRadius:"50%",
                     animation:"spin .7s linear infinite", display:"inline-block" }} />
-                  Signing in…
+                  {t("signingIn", "Signing in…")}
                 </>
-              ) : `Sign in as ${p.label} →`}
+              ) : `${t("signInAs", "Sign in as")} ${t(p.key, p.label)} →`}
             </button>
           </form>
 
@@ -253,7 +263,7 @@ export default function Login({ onLogin }) {
           {portal==="staff" && (
             <div style={{ marginTop:"1.25rem", padding:"12px 14px",
               background:T.primaryLight, borderRadius:10, fontSize:12 }}>
-              <div style={{ fontWeight:700, color:T.primary, marginBottom:6 }}>🔑 Demo credentials:</div>
+              <div style={{ fontWeight:700, color:T.primary, marginBottom:6 }}>🔑 {t("demoCreds", "Demo credentials:")}</div>
               <div style={{ color:T.textSub, display:"flex", flexDirection:"column", gap:3 }}>
                 <span>👑 <strong>admin</strong> / admin123 → Full access</span>
                 <span>👩‍🏫 <strong>teacher</strong> / teacher123 → Teaching access</span>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { AppProvider, useApp } from "./AppContext";
+import { HelmetProvider } from "react-helmet-async"; // <-- Added for SEO tags
 import { api } from "./api";
 import { T } from "./theme";
 import Sidebar from "./components/Sidebar";
@@ -20,6 +21,8 @@ import TimetablePage from "./pages/Timetable";
 import NoticeBoardPage from "./pages/NoticeBoard";
 import StudentPortal from "./pages/StudentPortal";
 import ParentPortal from "./pages/ParentPortal";
+
+import CourseLanding from "./pages/CourseLanding";
 
 // ── Floating chatbot button + widget ────────────────────────────────
 function FloatingChat({ user, batches, allStudents }) {
@@ -142,9 +145,12 @@ function AdminLayout({ user, onLogout }) {
 function Inner() {
   const { setRole } = useApp();
 
+  // <-- New State to toggle between the SEO Landing Page and the Login Page -->
+  const [showLogin, setShowLogin] = useState(false);
+
   // ── Load user from session on mount ─────────────────────────────
   const [user, setUser] = useState(null);
-  const [ready, setReady] = useState(false); // ← KEY FIX: wait before rendering
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -152,15 +158,15 @@ function Inner() {
       if (saved) {
         const parsed = JSON.parse(saved);
         setUser(parsed);
-        setRole(parsed.role); // ← FIX: set role in context immediately
+        setRole(parsed.role);
       }
     } catch {}
-    setReady(true); // ← Only render after we've checked session
+    setReady(true);
   }, []);
 
   function handleLogin(u) {
     setUser(u);
-    setRole(u.role); // ← FIX: set role in context on login
+    setRole(u.role);
     sessionStorage.setItem("edutrack_user", JSON.stringify(u));
   }
 
@@ -168,10 +174,9 @@ function Inner() {
     setUser(null);
     setRole("ADMIN");
     sessionStorage.removeItem("edutrack_user");
+    setShowLogin(false); // <-- Reset back to the landing page upon logging out
   }
 
-  // ← KEY FIX: Don't render anything until session is checked
-  // This prevents the blank screen flash
   if (!ready) {
     return (
       <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: T.bg }}>
@@ -183,8 +188,28 @@ function Inner() {
     );
   }
 
-  // Not logged in
-  if (!user) return <Login onLogin={handleLogin} />;
+  // <-- New Routing Logic for Unauthenticated Users -->
+  if (!user) {
+    if (showLogin) {
+      return (
+        <div style={{ position: "relative" }}>
+          <button 
+            onClick={() => setShowLogin(false)}
+            style={{
+              position: "absolute", top: 24, left: 24, zIndex: 100,
+              background: "rgba(255,255,255,0.9)", border: "none", padding: "8px 16px",
+              borderRadius: "12px", fontWeight: 700, cursor: "pointer",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.1)", color: T.primaryDark
+            }}
+          >
+            ← Back to Home
+          </button>
+          <Login onLogin={handleLogin} />
+        </div>
+      );
+    }
+    return <CourseLanding onLoginClick={() => setShowLogin(true)} />;
+  }
 
   // Student portal
   if (user.role === "STUDENT") {
@@ -220,16 +245,18 @@ function Inner() {
 // ── Root export ──────────────────────────────────────────────────────
 export default function App() {
   return (
-    <AppProvider>
-      <style>{`
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: ${T.text}; background: ${T.bg}; }
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
-        button, input, select, textarea { font-family: inherit; }
-      `}</style>
-      <Inner />
-    </AppProvider>
+    <HelmetProvider>
+      <AppProvider>
+        <style>{`
+          *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+          body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: ${T.text}; background: ${T.bg}; }
+          ::-webkit-scrollbar { width: 5px; height: 5px; }
+          ::-webkit-scrollbar-track { background: transparent; }
+          ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+          button, input, select, textarea { font-family: inherit; }
+        `}</style>
+        <Inner />
+      </AppProvider>
+    </HelmetProvider>
   );
 }

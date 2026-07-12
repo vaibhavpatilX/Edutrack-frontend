@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { useApp } from "../AppContext";
 import { T, ROLES } from "../theme";
+import { useTranslation } from "react-i18next"; // <-- ADDED
+import LanguageSwitcher from "./LanguageSwitcher"; // <-- ADDED
 
 export default function Topbar({ page, setPage, batchName, user }) {
   const { notifications, markAllRead, clearNotifs, setSidebar } = useApp();
   const [showNotifs, setShowNotifs] = useState(false);
   const unread = notifications.filter(n => !n.read).length;
+  
+  // <-- ADDED: Translation hook
+  const { t } = useTranslation(); 
 
   // ← FIX: Use user.role directly, not from context
   // This ensures Student/Parent see correct badge
@@ -14,17 +19,18 @@ export default function Topbar({ page, setPage, batchName, user }) {
 
   const NOTIF_COLORS = { info: T.primaryMid, success: T.green, warning: T.orange, error: T.red };
 
+  // Wrapped breadcrumb titles in t() so they translate automatically
   const breadcrumb =
-    page === "dashboard"     ? ["Dashboard"] :
-    page === "batches"       ? ["Batches"] :
-    page === "students"      ? ["Students"] :
-    page === "batchStudents" ? ["Batches", batchName || "Students"] :
-    page === "attendance"    ? ["Attendance"] :
-    page === "fees"          ? ["Fee Tracking"] :
-    page === "analytics"     ? ["Analytics"] :
-    page === "timetable"     ? ["Timetable"] :
-    page === "notices"       ? ["Notice Board"] :
-    page === "aiassistant"   ? ["AI Assignment"] :
+    page === "dashboard"     ? [t("dashboard", "Dashboard")] :
+    page === "batches"       ? [t("batches", "Batches")] :
+    page === "students"      ? [t("students", "Students")] :
+    page === "batchStudents" ? [t("batches", "Batches"), batchName || t("students", "Students")] :
+    page === "attendance"    ? [t("attendance", "Attendance")] :
+    page === "fees"          ? [t("fees", "Fee Tracking")] :
+    page === "analytics"     ? [t("analytics", "Analytics")] :
+    page === "timetable"     ? [t("timetable", "Timetable")] :
+    page === "notices"       ? [t("notices", "Notice Board")] :
+    page === "aiassistant"   ? [t("aiassistant", "AI Assignment")] :
     [page];
 
   return (
@@ -61,8 +67,11 @@ export default function Topbar({ page, setPage, batchName, user }) {
         </nav>
       </div>
 
-      {/* Right: notification bell + user info + role badge */}
+      {/* Right: language switcher + notification bell + user info + role badge */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, position: "relative" }}>
+
+        {/* <-- ADDED: Language Dropdown placed neatly before the bell --> */}
+        <LanguageSwitcher />
 
         {/* Notification bell */}
         <button onClick={() => { setShowNotifs(o => !o); markAllRead(); }} style={{
@@ -113,18 +122,18 @@ export default function Topbar({ page, setPage, batchName, user }) {
                 padding: "12px 16px", borderBottom: `1px solid ${T.border}`,
                 display: "flex", justifyContent: "space-between", alignItems: "center",
               }}>
-                <span style={{ fontWeight: 700, fontSize: 14 }}>Notifications</span>
+                <span style={{ fontWeight: 700, fontSize: 14 }}>{t("notifications", "Notifications")}</span>
                 {notifications.length > 0 && (
                   <button onClick={clearNotifs} style={{
                     fontSize: 11, color: T.red, background: "none",
                     border: "none", cursor: "pointer", fontWeight: 600,
-                  }}>Clear all</button>
+                  }}>{t("clearAll", "Clear all")}</button>
                 )}
               </div>
               {notifications.length === 0 ? (
                 <div style={{ padding: "2rem", textAlign: "center", color: T.muted, fontSize: 13 }}>
                   <div style={{ fontSize: 28, marginBottom: 8 }}>🔕</div>
-                  No notifications yet
+                  {t("noNotifs", "No notifications yet")}
                 </div>
               ) : (
                 <div style={{ maxHeight: 320, overflowY: "auto" }}>
