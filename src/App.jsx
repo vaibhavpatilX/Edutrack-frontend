@@ -154,7 +154,7 @@ function Inner() {
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("edutrack_user");
+      const saved = localStorage.getItem("edutrack_user");
       if (saved) {
         const parsed = JSON.parse(saved);
         setUser(parsed);
@@ -167,13 +167,13 @@ function Inner() {
   function handleLogin(u) {
     setUser(u);
     setRole(u.role);
-    sessionStorage.setItem("edutrack_user", JSON.stringify(u));
+    localStorage.setItem("edutrack_user", JSON.stringify(u));
   }
 
   function handleLogout() {
     setUser(null);
     setRole("ADMIN");
-    sessionStorage.removeItem("edutrack_user");
+    localStorage.removeItem("edutrack_user");
     setShowLogin(false); // <-- Reset back to the landing page upon logging out
   }
 
